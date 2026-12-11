@@ -237,16 +237,28 @@
       background: #fff; font-weight: 800; cursor: pointer;
     }
 
-    /* Admin CMS Tabs */
-    .cms-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
-    .cms-tab {
-      padding: 8px 16px; border-radius: 10px; border: 1px solid var(--line);
-      background: var(--bg); font: inherit; font-weight: 700; font-size: 0.84rem; cursor: pointer;
+    .promo-toast {
+      position: fixed; left: 20px; bottom: 20px; z-index: 60;
+      max-width: min(420px, calc(100% - 40px));
+      background: var(--brand); color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px; padding: 12px 14px;
+      display: flex; align-items: center; gap: 12px;
+      box-shadow: 0 18px 40px rgba(10, 54, 41, 0.28);
+      font-size: 0.84rem; line-height: 1.45;
     }
-    .cms-tab.on { background: var(--brand); color: #fff; border-color: var(--brand); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--line); }
-    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
+    .promo-toast-badge {
+      background: rgba(253, 230, 138, 0.18); color: #fde68a;
+      font-size: 0.7rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.08em; padding: 3px 8px; border-radius: 999px;
+      display: inline-block; margin-bottom: 3px;
+    }
+    .promo-toast-close {
+      flex: none; width: 28px; height: 28px; border-radius: 50%;
+      border: 0; background: rgba(255, 255, 255, 0.14); color: #fff;
+      font-size: 1rem; cursor: pointer; display: grid; place-items: center;
+    }
+    .promo-toast-close:hover { background: rgba(255, 255, 255, 0.26); }
 
     .toast {
       position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
@@ -267,8 +279,6 @@
   </style>
 </head>
 <body>
-  <div class="promo-bar" id="promoBar">Gratis Ongkir Area Yogyakarta untuk Pembelian Hampers &amp; Katering di Atas Rp 350.000</div>
-
   <header>
     <div class="wrap">
       <nav>
@@ -283,7 +293,7 @@
           <li><a href="#penawaran">Minta Penawaran</a></li>
         </ul>
         <div class="nav-actions">
-          <button type="button" class="btn btn-outline btn-sm" id="openAdminBtn">Panel Admin (CMS)</button>
+          <a href="admin.html" class="btn btn-outline btn-sm">Panel Admin (CMS)</a>
           <button type="button" class="btn btn-primary btn-sm" id="openCartBtn">
             Keranjang <span class="badge-count" id="cartCount">0</span>
           </button>
@@ -464,78 +474,13 @@
     </div>
   </div>
 
-  <!-- Admin CMS Modal -->
-  <div class="overlay center hidden" id="adminOverlay">
-    <div class="modal-box">
-      <div class="modal-head">
-        <div>
-          <span class="eyebrow" style="margin-bottom:4px;">Panel Admin (CMS)</span>
-          <h3 class="serif" style="font-size:1.6rem;">Kelola Konten, Produk, Pesanan &amp; Prospek</h3>
-        </div>
-        <button type="button" class="close-btn" id="closeAdminBtn">&times;</button>
-      </div>
-
-      <div class="cms-tabs">
-        <button type="button" class="cms-tab on" data-cms="konten">Konten Web</button>
-        <button type="button" class="cms-tab" data-cms="produk">Kelola Produk</button>
-        <button type="button" class="cms-tab" data-cms="pesanan">Pesanan Masuk</button>
-        <button type="button" class="cms-tab" data-cms="prospek">Prospek &amp; Penawaran</button>
-      </div>
-
-      <div id="cms-konten">
-        <form id="cmsContentForm" style="display:grid;gap:12px;">
-          <label class="field">Banner Promo Atas
-            <input type="text" id="cmsPromo">
-          </label>
-          <label class="field">Judul Utama (Hero)
-            <input type="text" id="cmsTitle">
-          </label>
-          <label class="field">Deskripsi Hero
-            <textarea id="cmsDesc" rows="2"></textarea>
-          </label>
-          <div><button type="submit" class="btn btn-primary">Simpan Perubahan Konten</button></div>
-        </form>
-      </div>
-
-      <div id="cms-produk" class="hidden">
-        <form id="cmsAddProdForm" class="form-row" style="margin-bottom:16px;">
-          <label class="field">Nama Produk
-            <input type="text" id="newProdName" required placeholder="Mis. Nastar Wisman">
-          </label>
-          <label class="field">Kategori
-            <select id="newProdCat">
-              <option value="Kue & Pastry">Kue &amp; Pastry</option>
-              <option value="Hampers">Hampers</option>
-              <option value="Katering">Katering</option>
-            </select>
-          </label>
-          <label class="field">Harga Dasar (Rp)
-            <input type="number" id="newProdPrice" required min="10000" value="85000">
-          </label>
-          <div style="display:flex;align-items:flex-end;">
-            <button type="submit" class="btn btn-primary" style="width:100%;">+ Tambah Produk</button>
-          </div>
-        </form>
-        <table>
-          <thead><tr><th>Produk</th><th>Kategori</th><th>Harga</th><th>Aksi</th></tr></thead>
-          <tbody id="cmsProdBody"></tbody>
-        </table>
-      </div>
-
-      <div id="cms-pesanan" class="hidden">
-        <table>
-          <thead><tr><th>Kode</th><th>Pemesan</th><th>Total</th><th>Status</th></tr></thead>
-          <tbody id="cmsOrderBody"></tbody>
-        </table>
-      </div>
-
-      <div id="cms-prospek" class="hidden">
-        <table>
-          <thead><tr><th>Nama</th><th>Kebutuhan</th><th>Qty</th><th>Catatan</th></tr></thead>
-          <tbody id="cmsLeadBody"></tbody>
-        </table>
-      </div>
+  <!-- Dismissible Promo Notification -->
+  <div class="promo-toast" id="promoNotif" role="status" aria-live="polite">
+    <div style="flex:1;">
+      <span class="promo-toast-badge">Promo Hari Ini</span>
+      <div id="promoText">Gratis Ongkir Area Yogyakarta untuk Pembelian Hampers &amp; Katering di Atas Rp 350.000</div>
     </div>
+    <button type="button" class="promo-toast-close" id="closePromoBtn" aria-label="Tutup notifikasi promo">&times;</button>
   </div>
 
   <div class="toast hidden" id="toast"></div>
@@ -554,7 +499,7 @@
       cat: 'Semua',
       search: '',
       content: JSON.parse(localStorage.getItem('lr_content') || 'null') || {
-        promo: document.getElementById('promoBar').textContent,
+        promo: document.getElementById('promoText').textContent.trim(),
         title: document.getElementById('heroTitle').textContent,
         desc: document.getElementById('heroDesc').textContent.trim()
       },
@@ -577,12 +522,12 @@
     }
 
     function applyContent() {
-      document.getElementById('promoBar').textContent = state.content.promo;
+      document.getElementById('promoText').textContent = state.content.promo;
       document.getElementById('heroTitle').textContent = state.content.title;
       document.getElementById('heroDesc').textContent = state.content.desc;
-      document.getElementById('cmsPromo').value = state.content.promo;
-      document.getElementById('cmsTitle').value = state.content.title;
-      document.getElementById('cmsDesc').value = state.content.desc;
+      if (sessionStorage.getItem('lr_promo_closed') === '1' || !state.content.promo) {
+        document.getElementById('promoNotif').classList.add('hidden');
+      }
     }
 
     function renderProducts() {
@@ -652,41 +597,6 @@
       `).join('') : '<p style="color:var(--muted);font-size:0.9rem;">Keranjang masih kosong.</p>';
     }
 
-    function renderAdmin() {
-      document.getElementById('cmsProdBody').innerHTML = state.products.map(p => `
-        <tr>
-          <td>${p.name}</td><td>${p.cat}</td><td>${rp(p.price)}</td>
-          <td><button type="button" class="btn btn-outline btn-sm" onclick="delProd(${p.id})">Hapus</button></td>
-        </tr>
-      `).join('');
-      document.getElementById('cmsOrderBody').innerHTML = state.orders.map((o, i) => `
-        <tr>
-          <td><strong>${o.code}</strong></td><td>${o.name}</td><td>${rp(o.total)}</td>
-          <td>
-            <select onchange="updOrder(${i}, this.value)" style="padding:4px 8px;border-radius:8px;border:1px solid var(--line);">
-              <option ${o.status==='Menunggu'?'selected':''}>Menunggu</option>
-              <option ${o.status==='Diproses'?'selected':''}>Diproses</option>
-              <option ${o.status==='Selesai'?'selected':''}>Selesai</option>
-            </select>
-          </td>
-        </tr>
-      `).join('');
-      document.getElementById('cmsLeadBody').innerHTML = state.leads.map(l => `
-        <tr><td><strong>${l.name}</strong><br><small>${l.phone||''}</small></td><td>${l.type}</td><td>${l.qty}</td><td>${l.note||'-'}</td></tr>
-      `).join('');
-    }
-
-    window.delProd = function(id) {
-      state.products = state.products.filter(p => p.id !== id);
-      localStorage.setItem('lr_products', JSON.stringify(state.products));
-      renderProducts(); renderAdmin(); showToast('Produk dihapus');
-    };
-    window.updOrder = function(idx, val) {
-      state.orders[idx].status = val;
-      localStorage.setItem('lr_orders', JSON.stringify(state.orders));
-      showToast('Status pesanan diperbarui');
-    };
-
     document.getElementById('catTabs').addEventListener('click', (e) => {
       const btn = e.target.closest('.cat-tab');
       if (!btn) return;
@@ -701,15 +611,9 @@
 
     document.getElementById('openCartBtn').addEventListener('click', () => document.getElementById('cartOverlay').classList.remove('hidden'));
     document.getElementById('closeCartBtn').addEventListener('click', () => document.getElementById('cartOverlay').classList.add('hidden'));
-    document.getElementById('openAdminBtn').addEventListener('click', () => { renderAdmin(); document.getElementById('adminOverlay').classList.remove('hidden'); });
-    document.getElementById('closeAdminBtn').addEventListener('click', () => document.getElementById('adminOverlay').classList.add('hidden'));
-
-    document.querySelectorAll('.cms-tab').forEach(tab => {
-      tab.addEventListener('click', () => {
-        document.querySelectorAll('.cms-tab').forEach(t => t.classList.remove('on'));
-        tab.classList.add('on');
-        ['konten','produk','pesanan','prospek'].forEach(k => document.getElementById('cms-' + k).classList.toggle('hidden', k !== tab.dataset.cms));
-      });
+    document.getElementById('closePromoBtn').addEventListener('click', () => {
+      document.getElementById('promoNotif').classList.add('hidden');
+      sessionStorage.setItem('lr_promo_closed', '1');
     });
 
     document.getElementById('checkoutForm').addEventListener('submit', (e) => {
@@ -739,34 +643,6 @@
       localStorage.setItem('lr_leads', JSON.stringify(state.leads));
       e.target.reset();
       showToast('Permintaan penawaran terkirim! Tim kami segera menghubungi.');
-    });
-
-    document.getElementById('cmsContentForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      state.content = {
-        promo: document.getElementById('cmsPromo').value.trim(),
-        title: document.getElementById('cmsTitle').value.trim(),
-        desc: document.getElementById('cmsDesc').value.trim()
-      };
-      localStorage.setItem('lr_content', JSON.stringify(state.content));
-      applyContent();
-      showToast('Konten website diperbarui!');
-    });
-
-    document.getElementById('cmsAddProdForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      state.products.unshift({
-        id: Date.now(),
-        name: document.getElementById('newProdName').value.trim(),
-        cat: document.getElementById('newProdCat').value,
-        price: Number(document.getElementById('newProdPrice').value) || 50000,
-        img: 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=700&auto=format&fit=crop',
-        desc: 'Produk baru ditambahkan melalui Panel Admin CMS.'
-      });
-      localStorage.setItem('lr_products', JSON.stringify(state.products));
-      e.target.reset();
-      renderProducts(); renderAdmin();
-      showToast('Produk baru ditambahkan!');
     });
 
     applyContent();

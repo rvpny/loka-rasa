@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Admin (CMS) — Loka Rasa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --surface: #ffffff;
+      --ink: #1b1714;
+      --muted: #6b6259;
+      --brand: #0f4c3a;
+      --brand-dark: #093226;
+      --gold: #c27803;
+      --line: #e7dfd3;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+    .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+    .hidden { display: none !important; }
+
+    .layout { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+    aside {
+      background: #0a2e23; color: #fff; padding: 24px 18px;
+      display: flex; flex-direction: column; gap: 20px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; font-weight: 800; font-size: 1.2rem; }
+    .brand-mark {
+      width: 36px; height: 36px; border-radius: 10px; background: rgba(255,255,255,0.14); color: #fde68a;
+      display: grid; place-items: center; font-size: 1rem;
+    }
+    .side-nav { display: grid; gap: 6px; }
+    .side-btn {
+      width: 100%; text-align: left; padding: 11px 14px; border-radius: 12px; border: 0;
+      background: transparent; color: rgba(255,255,255,0.75); font: inherit; font-weight: 600; font-size: 0.9rem;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .side-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .side-btn.on { background: rgba(253,230,138,0.16); color: #fde68a; }
+    .side-foot { margin-top: auto; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.12); }
+    .back-link {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 14px; border-radius: 12px; background: rgba(255,255,255,0.1);
+      color: #fff; text-decoration: none; font-weight: 700; font-size: 0.86rem;
+    }
+    .back-link:hover { background: rgba(255,255,255,0.18); }
+
+    main { padding: 28px 32px 48px; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+    .topbar h1 { font-size: 1.75rem; font-weight: 800; }
+    .topbar p { color: var(--muted); font-size: 0.9rem; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px;
+    }
+    .kpi small { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+    .kpi strong { display: block; font-size: 1.55rem; margin-top: 6px; color: var(--brand); }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+      padding: 22px; margin-bottom: 20px;
+    }
+    .card h2 { font-size: 1.15rem; margin-bottom: 14px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .full { grid-column: 1 / -1; }
+    label.field { display: grid; gap: 6px; font-size: 0.82rem; font-weight: 700; color: var(--muted); }
+    label.field input, label.field select, label.field textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #d9cebe;
+      font: inherit; font-size: 0.9rem; color: var(--ink); background: #fff;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 10px; border: 0; font: inherit; font-weight: 700; font-size: 0.86rem;
+      cursor: pointer; background: var(--brand); color: #fff;
+    }
+    .btn:hover { background: var(--brand-dark); }
+    .btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+    .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--line); }
+    th { font-size: 0.76rem; text-transform: uppercase; color: var(--muted); }
+    .toast {
+      position: fixed; right: 24px; bottom: 24px; background: var(--ink); color: #fff;
+      padding: 11px 18px; border-radius: 12px; font-size: 0.86rem; font-weight: 600;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.22);
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .kpi-grid, .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside>
+      <a href="index.html" class="brand">
+        <span class="brand-mark serif">LR</span>
+        <span class="serif">Loka Rasa CMS</span>
+      </a>
+      <div class="side-nav">
+        <button type="button" class="side-btn on" data-tab="overview">Overview</button>
+        <button type="button" class="side-btn" data-tab="konten">Konten Web</button>
+        <button type="button" class="side-btn" data-tab="produk">Kelola Produk</button>
+        <button type="button" class="side-btn" data-tab="pesanan">Pesanan Masuk</button>
+        <button type="button" class="side-btn" data-tab="prospek">Prospek &amp; Penawaran</button>
+      </div>
+      <div class="side-foot">
+        <a href="index.html" class="back-link">&larr; Lihat Website</a>
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div>
+          <h1 id="pageHeading">Overview Dashboard</h1>
+          <p>Kelola konten etalase, katalog produk, pesanan checkout, dan prospek penawaran Loka Rasa.</p>
+        </div>
+        <a href="index.html" class="btn btn-outline">Buka Halaman Toko &nearr;</a>
+      </div>
+
+      <section id="tab-overview">
+        <div class="kpi-grid">
+          <div class="kpi"><small>Total Produk</small><strong id="kpiProd">0</strong></div>
+          <div class="kpi"><small>Pesanan Masuk</small><strong id="kpiOrders">0</strong></div>
+          <div class="kpi"><small>Estimasi Omzet</small><strong id="kpiRev">Rp 0</strong></div>
+          <div class="kpi"><small>Prospek Penawaran</small><strong id="kpiLeads">0</strong></div>
+        </div>
+        <div class="card">
+          <h2>Pesanan Terbaru</h2>
+          <table>
+            <thead><tr><th>Kode</th><th>Pemesan</th><th>Total</th><th>Status</th></tr></thead>
+            <tbody id="ovOrders"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab-konten" class="hidden">
+        <div class="card">
+          <h2>Edit Konten Landing &amp; Notifikasi Promo</h2>
+          <form id="cmsContentForm" class="form-grid">
+            <label class="field full">Teks Notifikasi Promo
+              <input type="text" id="cmsPromo">
+            </label>
+            <label class="field full">Judul Utama (Hero)
+              <input type="text" id="cmsTitle">
+            </label>
+            <label class="field full">Deskripsi Hero
+              <textarea id="cmsDesc" rows="3"></textarea>
+            </label>
+            <div class="full">
+              <button type="submit" class="btn">Simpan Perubahan Konten</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section id="tab-produk" class="hidden">
+        <div class="card">
+          <h2>Tambah Produk Baru</h2>
+          <form id="cmsAddProdForm" class="form-grid">
+            <label class="field">Nama Produk
+              <input type="text" id="newProdName" required placeholder="Mis. Nastar Wisman">
+            </label>
+            <label class="field">Kategori
+              <select id="newProdCat">
+                <option value="Kue & Pastry">Kue &amp; Pastry</option>
+                <option value="Hampers">Hampers</option>
+                <option value="Katering">Katering</option>
+              </select>
+            </label>
+            <label class="field">Harga Dasar (Rp)
+              <input type="number" id="newProdPrice" required min="10000" value="85000">
+            </label>
+            <div style="display:flex;align-items:flex-end;">
+              <button type="submit" class="btn" style="width:100%;">+ Tambah Produk</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Daftar Produk Aktif</h2>
+          <table>
+            <thead><tr><th>Produk</th><th>Kategori</th><th>Harga</th><th>Aksi</th></tr></thead>
+            <tbody id="cmsProdBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab-pesanan" class="hidden">
+        <div class="card">
+          <h2>Manajemen Pesanan Masuk</h2>
+          <table>
+            <thead><tr><th>Kode</th><th>Pemesan</th><th>Total</th><th>Status</th></tr></thead>
+            <tbody id="cmsOrderBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab-prospek" class="hidden">
+        <div class="card">
+          <h2>Prospek &amp; Permintaan Penawaran Kontak</h2>
+          <table>
+            <thead><tr><th>Nama / Kontak</th><th>Kebutuhan</th><th>Qty</th><th>Catatan</th></tr></thead>
+            <tbody id="cmsLeadBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script>
+    const defaultProducts = [
+      { id: 1, name: 'Lapis Legit Spikoe Klasik', cat: 'Kue & Pastry', price: 145000, img: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=700&auto=format&fit=crop', desc: 'Dipanggang lapis demi lapis dengan mentega wisman dan rempah kayu manis.' },
+      { id: 2, name: 'Hampers Senja Nusantara', cat: 'Hampers', price: 285000, img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=700&auto=format&fit=crop', desc: 'Box anyaman eksklusif berisi 2 toples kue kering premium dan kartu ucapan.' },
+      { id: 3, name: 'Nasi Liwet Tampah 10 Pax', cat: 'Katering', price: 420000, img: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=700&auto=format&fit=crop', desc: 'Nasi liwet gurih lengkap dengan ayam suwir, telur pindang, dan sambal teri.' },
+      { id: 4, name: 'Croissant Box Butter', cat: 'Kue & Pastry', price: 95000, img: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=700&auto=format&fit=crop', desc: '6 potong croissant renyah panggang pagi dengan varian cokelat dan keju.' },
+      { id: 5, name: 'Hampers VIP Lebaran & Acara', cat: 'Hampers', price: 460000, img: 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=700&auto=format&fit=crop', desc: 'Paket hampers premium dengan 4 varian kue, sirup rempah, dan pita satin.' },
+      { id: 6, name: 'Snack Box Meeting Nusantara', cat: 'Katering', price: 32000, img: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=700&auto=format&fit=crop', desc: 'Paket 3 jajanan pasar pilihan plus air mineral dalam kemasan rapi.' }
+    ];
+
+    let state = {
+      content: JSON.parse(localStorage.getItem('lr_content') || 'null') || {
+        promo: 'Gratis Ongkir Area Yogyakarta untuk Pembelian Hampers & Katering di Atas Rp 350.000',
+        title: 'Kue Artisan, Hampers & Sajian Hangat untuk Setiap Momen.',
+        desc: 'Pesan kue lapis legit, box pastry, hampers korporat, dan paket katering Nusantara secara online. Atur varian, jadwal kirim, atau ajukan penawaran acara dalam satu platform.'
+      },
+      products: JSON.parse(localStorage.getItem('lr_products') || 'null') || defaultProducts,
+      orders: JSON.parse(localStorage.getItem('lr_orders') || 'null') || [
+        { code: 'LR-1024', name: 'Dina Pratiwi', total: 285000, status: 'Diproses' }
+      ],
+      leads: JSON.parse(localStorage.getItem('lr_leads') || 'null') || [
+        { name: 'PT Jogja Kreatif', phone: '081234567890', type: 'Hampers Korporat', qty: 50, note: 'Pengiriman minggu depan' }
+      ]
+    };
+
+    const rp = (n) => 'Rp ' + Number(n).toLocaleString('id-ID');
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function renderAll() {
+      document.getElementById('kpiProd').textContent = state.products.length;
+      document.getElementById('kpiOrders').textContent = state.orders.length;
+      document.getElementById('kpiRev').textContent = rp(state.orders.reduce((s, o) => s + Number(o.total || 0), 0));
+      document.getElementById('kpiLeads').textContent = state.leads.length;
+
+      document.getElementById('cmsPromo').value = state.content.promo || '';
+      document.getElementById('cmsTitle').value = state.content.title || '';
+      document.getElementById('cmsDesc').value = state.content.desc || '';
+
+      const orderRows = state.orders.map((o, i) => `
+        <tr>
+          <td><strong>${o.code}</strong></td><td>${o.name}</td><td>${rp(o.total)}</td>
+          <td>
+            <select onchange="updOrder(${i}, this.value)" style="padding:4px 8px;border-radius:8px;border:1px solid var(--line);">
+              <option ${o.status==='Menunggu'?'selected':''}>Menunggu</option>
+              <option ${o.status==='Diproses'?'selected':''}>Diproses</option>
+              <option ${o.status==='Selesai'?'selected':''}>Selesai</option>
+            </select>
+          </td>
+        </tr>
+      `).join('');
+      document.getElementById('ovOrders').innerHTML = orderRows;
+      document.getElementById('cmsOrderBody').innerHTML = orderRows;
+
+      document.getElementById('cmsProdBody').innerHTML = state.products.map(p => `
+        <tr>
+          <td>${p.name}</td><td>${p.cat}</td><td>${rp(p.price)}</td>
+          <td><button type="button" class="btn btn-outline btn-sm" onclick="delProd(${p.id})">Hapus</button></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('cmsLeadBody').innerHTML = state.leads.map(l => `
+        <tr><td><strong>${l.name}</strong><br><small style="color:var(--muted)">${l.phone||''}</small></td><td>${l.type}</td><td>${l.qty}</td><td>${l.note||'-'}</td></tr>
+      `).join('');
+    }
+
+    window.delProd = function(id) {
+      state.products = state.products.filter(p => p.id !== id);
+      localStorage.setItem('lr_products', JSON.stringify(state.products));
+      renderAll(); showToast('Produk dihapus');
+    };
+    window.updOrder = function(idx, val) {
+      state.orders[idx].status = val;
+      localStorage.setItem('lr_orders', JSON.stringify(state.orders));
+      renderAll(); showToast('Status pesanan diperbarui');
+    };
+
+    const titles = {
+      overview: 'Overview Dashboard',
+      konten: 'Konten Web & Notifikasi',
+      produk: 'Kelola Produk Katalog',
+      pesanan: 'Pesanan Masuk',
+      prospek: 'Prospek & Penawaran Kontak'
+    };
+    document.querySelectorAll('.side-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.side-btn').forEach(b => b.classList.remove('on'));
+        btn.classList.add('on');
+        const t = btn.dataset.tab;
+        document.getElementById('pageHeading').textContent = titles[t] || 'Dashboard';
+        ['overview','konten','produk','pesanan','prospek'].forEach(k => document.getElementById('tab-' + k).classList.toggle('hidden', k !== t));
+      });
+    });
+
+    document.getElementById('cmsContentForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.content = {
+        promo: document.getElementById('cmsPromo').value.trim(),
+        title: document.getElementById('cmsTitle').value.trim(),
+        desc: document.getElementById('cmsDesc').value.trim()
+      };
+      localStorage.setItem('lr_content', JSON.stringify(state.content));
+      sessionStorage.removeItem('lr_promo_closed');
+      showToast('Konten website berhasil disimpan!');
+    });
+
+    document.getElementById('cmsAddProdForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.products.unshift({
+        id: Date.now(),
+        name: document.getElementById('newProdName').value.trim(),
+        cat: document.getElementById('newProdCat').value,
+        price: Number(document.getElementById('newProdPrice').value) || 50000,
+        img: 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=700&auto=format&fit=crop',
+        desc: 'Produk baru ditambahkan melalui Panel Admin CMS.'
+      });
+      localStorage.setItem('lr_products', JSON.stringify(state.products));
+      e.target.reset();
+      renderAll(); showToast('Produk baru ditambahkan!');
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
